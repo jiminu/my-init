@@ -59,5 +59,5 @@ git push
 
 ## 📂 Project Structure
 
-- [bootstrap.sh](file:///Users/edowon-welabs/code/macos/bootstrap.sh): Main onboarding entry point
-- [Brewfile](file:///Users/edowon-welabs/code/macos/Brewfile): Declarative list of Homebrew formulae and casks
+- [bootstrap.sh](bootstrap.sh): Main onboarding entry point
+- [Brewfile](Brewfile): Declarative list of Homebrew casks for GUI apps
