@@ -1,0 +1,6 @@
+rex.bind("cmd+left", "client.tab.previous")
+rex.bind("cmd+right", "client.tab.next")
+rex.bind("ctrl+shift+k", "client.scroll.lines", { count = -5 })
+rex.bind("ctrl+shift+j", "client.scroll.lines", { count = 5 })
+rex.bind("ctrl+shift+up", "client.scroll.lines", { count = -5 })
+rex.bind("ctrl+shift+down", "client.scroll.lines", { count = 5 })

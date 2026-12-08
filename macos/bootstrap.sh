@@ -1,14 +1,21 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# macinit - bootstrap.sh
+# my-init - macos/bootstrap.sh
 # Automated setup script for macOS
 # ==============================================================================
 
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BREWFILE="${SCRIPT_DIR}/Brewfile"
-REPO_RAW_URL="https://raw.githubusercontent.com/jiminu/macinit/main"
+SCRIPT_PATH="${BASH_SOURCE[0]:-}"
+IS_LOCAL_CHECKOUT=0
+SCRIPT_DIR=""
+BREWFILE=""
+if [[ -n "${SCRIPT_PATH}" && -f "${SCRIPT_PATH}" ]]; then
+    IS_LOCAL_CHECKOUT=1
+    SCRIPT_DIR="$(cd "$(dirname "${SCRIPT_PATH}")" && pwd)"
+    BREWFILE="${SCRIPT_DIR}/Brewfile"
+fi
+REPO_RAW_URL="https://raw.githubusercontent.com/jiminu/my-init/main"
 
 # Colors
 RED='\033[0;31m'
@@ -33,13 +40,26 @@ error() {
     printf "${RED}[ERROR]${NC} %s\n" "$1" >&2
 }
 
+TEMP_FILES=()
+cleanup() {
+    if [[ ${#TEMP_FILES[@]} -gt 0 ]]; then
+        local f
+        for f in "${TEMP_FILES[@]}"; do
+            if [[ -n "${f}" && -f "${f}" ]]; then
+                rm -f "${f}"
+            fi
+        done
+    fi
+}
+trap cleanup EXIT
+
 # 1. macOS check
 if [[ "$(uname)" != "Darwin" ]]; then
     error "This script is only intended for macOS."
     exit 1
 fi
 
-info "Starting macinit setup..."
+info "Starting my-init macOS setup..."
 
 # 2. Xcode Command Line Tools
 if ! xcode-select -p &>/dev/null; then
@@ -70,18 +90,25 @@ fi
 if ! command -v brew &>/dev/null; then
     if [[ -f "/opt/homebrew/bin/brew" ]]; then
         eval "$(/opt/homebrew/bin/brew shellenv)"
+    elif [[ -f "/usr/local/bin/brew" ]]; then
+        eval "$(/usr/local/bin/brew shellenv)"
     fi
 fi
 
 info "Updating Homebrew..."
 brew update
 
-# 4. Prepare Brewfile (download from GitHub if not found locally)
-TEMP_BREWFILE=""
-if [[ ! -f "${BREWFILE}" ]]; then
-    info "Local Brewfile not found. Downloading from remote repository..."
+# 4. Prepare Brewfile (require local in checkout, or download in curl mode)
+if [[ "${IS_LOCAL_CHECKOUT}" -eq 1 ]]; then
+    if [[ ! -f "${BREWFILE}" ]]; then
+        error "Local Brewfile not found: ${BREWFILE}"
+        exit 1
+    fi
+else
+    info "Downloading Brewfile from remote repository..."
     TEMP_BREWFILE="$(mktemp -t Brewfile.XXXXXX)"
-    curl -fsSL "${REPO_RAW_URL}/Brewfile" -o "${TEMP_BREWFILE}"
+    TEMP_FILES+=("${TEMP_BREWFILE}")
+    curl -fsSL "${REPO_RAW_URL}/macos/Brewfile" -o "${TEMP_BREWFILE}"
     BREWFILE="${TEMP_BREWFILE}"
 fi
 
@@ -89,11 +116,6 @@ fi
 info "Installing packages and applications from Brewfile..."
 brew bundle --file="${BREWFILE}"
 success "Brewfile packages installed successfully!"
-
-# Clean up temp file if created
-if [[ -n "${TEMP_BREWFILE}" && -f "${TEMP_BREWFILE}" ]]; then
-    rm -f "${TEMP_BREWFILE}"
-fi
 
 # 6. Apply macOS Developer System Defaults
 echo ""
@@ -139,7 +161,41 @@ if [[ "$apply_defaults" =~ ^[Yy]$ ]]; then
     success "macOS defaults applied."
 fi
 
-# 7. Chain Selfishell Installation
+# 7. Apply Rex terminal configuration (skip if Rex is not installed)
+echo ""
+is_rex_installed() {
+    local apps_dir="${REX_APPLICATIONS_DIR:-/Applications}"
+    if [[ -d "${apps_dir}/Rex.app" ]] || [[ -d "${HOME}/Applications/Rex.app" ]]; then
+        return 0
+    fi
+    if command -v rex >/dev/null 2>&1; then
+        return 0
+    fi
+    return 1
+}
+
+if is_rex_installed; then
+    read -r -p "Apply Rex terminal configuration? [Y/n] " apply_rex
+    apply_rex="${apply_rex:-Y}"
+    if [[ "$apply_rex" =~ ^[Yy]$ ]]; then
+        if [[ "${IS_LOCAL_CHECKOUT}" -eq 1 ]]; then
+            if [[ ! -f "${SCRIPT_DIR}/rex.sh" ]]; then
+                error "Local Rex script not found: ${SCRIPT_DIR}/rex.sh"
+                exit 1
+            fi
+            bash "${SCRIPT_DIR}/rex.sh"
+        else
+            TEMP_REX_SCRIPT="$(mktemp -t rex-setup.XXXXXX)"
+            TEMP_FILES+=("${TEMP_REX_SCRIPT}")
+            curl -fsSL "${REPO_RAW_URL}/macos/rex.sh" -o "${TEMP_REX_SCRIPT}"
+            MY_INIT_REMOTE=1 bash "${TEMP_REX_SCRIPT}"
+        fi
+    fi
+else
+    info "Rex is not installed. Skipping Rex configuration."
+fi
+
+# 8. Chain Selfishell Installation
 echo ""
 read -r -p "Install and set up selfishell environment? [Y/n] " install_selfishell
 install_selfishell="${install_selfishell:-Y}"
@@ -151,5 +207,5 @@ fi
 
 echo ""
 success "=================================================="
-success "  macinit setup complete! Enjoy your new Mac 🎉"
+success "  my-init macOS setup complete! Enjoy your Mac"
 success "=================================================="
