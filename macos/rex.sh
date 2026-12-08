@@ -160,10 +160,12 @@ if [[ "${REX_SKIP_DEFAULTS:-0}" != "1" ]]; then
     # Theme & appearance
     defaults write "${REX_DOMAIN}" Workspace.darkThemeID -string "merino-dark"
     defaults write "${REX_DOMAIN}" Workspace.lightThemeID -string "merino-light"
-    defaults write "${REX_DOMAIN}" Workspace.interfaceStyle -string "blendTheme"
+    defaults write "${REX_DOMAIN}" Workspace.interfaceStyle -string "system"
     defaults write "${REX_DOMAIN}" Workspace.appIcon -string "shell"
-    defaults write "${REX_DOMAIN}" Workspace.paneDensity -string "comfortable"
+    defaults write "${REX_DOMAIN}" Workspace.paneDensity -string "compact"
     defaults write "${REX_DOMAIN}" Workspace.prefersSampledPaneRim -bool true
+    defaults write "${REX_DOMAIN}" Workspace.showsActivePaneBorder -bool true
+    defaults write "${REX_DOMAIN}" Workspace.activePaneBorderOpacity -float 0.5
     defaults write "${REX_DOMAIN}" Workspace.usesPaneGlass -bool true
     defaults write "${REX_DOMAIN}" Workspace.shellIconTheme -string "default"
 
@@ -173,6 +175,7 @@ if [[ "${REX_SKIP_DEFAULTS:-0}" != "1" ]]; then
     defaults write "${REX_DOMAIN}" Workspace.terminalFontSmoothing -bool true
     defaults write "${REX_DOMAIN}" Workspace.terminalOptionKeyBehavior -string "leftActsAsAlt"
     defaults write "${REX_DOMAIN}" Workspace.terminalSmoothScrolling -bool true
+    defaults write "${REX_DOMAIN}" Workspace.terminalSelectionRoundedCorners -bool true
 
     # Tabs, toolbar & sidebar
     defaults write "${REX_DOMAIN}" Workspace.tabStyle -string "vertical"
@@ -195,7 +198,7 @@ if [[ "${REX_SKIP_DEFAULTS:-0}" != "1" ]]; then
     defaults write "${REX_DOMAIN}" Workspace.quickTerminalToolbarBehavior -string "alwaysShow"
 
     # Agent / Server behavior
-    defaults write "${REX_DOMAIN}" rex.agents.names-sessions -bool true
+    defaults write "${REX_DOMAIN}" rex.agents.names-sessions -bool false
     defaults write "${REX_DOMAIN}" rex.client.remoteControl -bool true
     defaults write "${REX_DOMAIN}" rex.server.automatic-restart-enabled -bool true
     defaults write "${REX_DOMAIN}" rex.server.block-plugin-reload-enabled -bool false
