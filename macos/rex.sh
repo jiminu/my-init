@@ -162,6 +162,7 @@ if [[ "${REX_SKIP_DEFAULTS:-0}" != "1" ]]; then
     defaults write "${REX_DOMAIN}" Workspace.lightThemeID -string "merino-light"
     defaults write "${REX_DOMAIN}" Workspace.interfaceStyle -string "system"
     defaults write "${REX_DOMAIN}" Workspace.appIcon -string "shell"
+    defaults write "${REX_DOMAIN}" Workspace.appIconVisibility -string "dockOnly"
     defaults write "${REX_DOMAIN}" Workspace.paneDensity -string "compact"
     defaults write "${REX_DOMAIN}" Workspace.prefersSampledPaneRim -bool true
     defaults write "${REX_DOMAIN}" Workspace.showsActivePaneBorder -bool true
@@ -180,7 +181,6 @@ if [[ "${REX_SKIP_DEFAULTS:-0}" != "1" ]]; then
 
     # Tabs, toolbar & sidebar
     defaults write "${REX_DOMAIN}" Workspace.tabStyle -string "vertical"
-    defaults write "${REX_DOMAIN}" Workspace.tabBarEdge -string "top"
     defaults write "${REX_DOMAIN}" Workspace.tabIconCount -int 3
     defaults write "${REX_DOMAIN}" Workspace.tabIconTintMode -string "off"
     defaults write "${REX_DOMAIN}" Workspace.tabsFillAvailableSpace -bool false
