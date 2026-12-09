@@ -172,7 +172,7 @@ if [[ "${REX_SKIP_DEFAULTS:-0}" != "1" ]]; then
     # Terminal font & input
     defaults write "${REX_DOMAIN}" Workspace.terminalFontName -string "JetBrainsMonoNL Nerd Font Mono"
     defaults write "${REX_DOMAIN}" Workspace.terminalFontPointSize -float 13
-    defaults write "${REX_DOMAIN}" Workspace.terminalCellHeightPercent -float 10
+    defaults write "${REX_DOMAIN}" Workspace.terminalCellHeightPercent -float 15
     defaults write "${REX_DOMAIN}" Workspace.terminalFontSmoothing -bool true
     defaults write "${REX_DOMAIN}" Workspace.terminalOptionKeyBehavior -string "leftActsAsAlt"
     defaults write "${REX_DOMAIN}" Workspace.terminalSmoothScrolling -bool true
